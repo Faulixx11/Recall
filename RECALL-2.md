@@ -61,3 +61,10 @@ Noch keine vollständige IndexedDB-Migration, keine automatische semantische Ant
 - Private portable JSON-Set-Dateien, die ausschließlich freigegebene Inhaltsfelder enthalten (keine IDs, Lernstände, Prüfungsdaten oder Kontodaten); Import als neues Set. Kein serverseitiger Freigabelink.
 - Freiwillige Tages-/Wochenziele nach unterschiedlichen erfolgreichen Abrufen, ohne Streak-Verlustdruck; 0 deaktiviert.
 - Testdatei auf zehn Fälle erweitert; App-Syntax und portable Datenfelder geprüft. Weiter offen: Browser-/E2E, vollständige Cloud- und KI-Anbindung, IndexedDB, PDF/XLSX/APKG, automatische FSRS-Optimierung, Multimedia, serverseitige Freigaben, Push und Lasttests.
+
+## Recall 3.0 – vereinfachtes Lernen
+- Standard-Lernen startet sofort. Fünf aufeinanderfolgende richtige Abrufe je gewählter Richtung, Fehler setzt die Richtung auf 0; bei beidseitigen Sets ist die Kartenstufe das Minimum beider Richtungen. Der Fortschritt basiert auf der Summe der Kartenstufen; 100 % erst bei allen Karten auf 5. Pausierte Karten bleiben im Nenner, archivierte Sets sind von der Gesamtübersicht ausgeschlossen.
+- Fehlerfach ist eine abgeleitete Ansicht derselben Karten, ohne Kopien. Nach vollständigem Erreichen von Stufe 5 erscheint die Karte in der Fehlerhistorie. Frühere FSRS-Daten und Protokolle bleiben unverändert; die neuen Lernstufen beginnen bei 0, da historische Abrufe keine verlässliche Fünf-Stufen-Serie belegen. Neue Fehlerstatistik bezieht sich auf das neue System.
+- Sitzungszustand wird zusammen mit Karten und Protokoll im bisherigen Workspace gespeichert, einschließlich Fortsetzungsposition. Gastdaten bleiben lokal; Cloud erfordert weiterhin Konfiguration. Rückgängig innerhalb einer laufenden Ansicht, nicht nach Neuladen.
+- Optionale FSRS-Planung im Hintergrund; freiwillige Wiederholung beherrschter Karten kann Fehler erneut öffnen. Alte Lernmodi sind in erweiterten Einstellungen verfügbar und führen weiterhin ihre eigene FSRS-Statistik, nicht die Fünf-Stufen-Zähler.
+- 16 Kernlogik-Testfälle mit JS-Prüfung bestanden, Modulsyntax geprüft. GitHub CI und Browser-Tests separat zu überprüfen.

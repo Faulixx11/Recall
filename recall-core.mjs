@@ -92,3 +92,76 @@ export function parsePortableSet(text){
 export function uniqueSuccess(logs,since,until=Date.now()){
  return new Set(logs.filter(l=>l.good===true&&l.kind!=='test'&&l.kind!=='drill'&&l.method!=='mc'&&Date.parse(l.at)>=since&&Date.parse(l.at)<=until&&typeof l.card==='string').map(l=>l.card+':'+l.direction)).size;
 }
+
+
+// Recall 3: independent five-step mastery; legacy FSRS records stay untouched.
+export function fiveDirections(s){return s.direction==='both'?['f','r']:[s.direction==='r'?'r':'f']}
+
+export function fiveState(c,d){
+ const a=c.five?.[d],num=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0?Math.min(max,v):0;
+ return {level:num(a?.level,5),right:num(a?.right),wrong:num(a?.wrong),lastAt:typeof a?.lastAt==='string'?a.lastAt:null,lastWrong:typeof a?.lastWrong==='string'?a.lastWrong:null};
+}
+
+export function fiveCard(s,c){
+ const states=fiveDirections(s).map(d=>fiveState(c,d)),level=Math.min(...states.map(x=>x.level)),wrong=states.reduce((n,x)=>n+x.wrong,0),right=states.reduce((n,x)=>n+x.right,0);
+ return {level,wrong,right,error:wrong>0&&level<5,history:wrong>0&&level===5};
+}
+
+export function fiveMetrics(sets){
+ let total=0,known=0,points=0,errors=0,paused=0,remaining=0;
+ for(const s of sets)for(const c of s.cards){const x=fiveCard(s,c);total++;points+=x.level;if(x.level===5)known++;else if(c.paused)paused++;else remaining++;if(x.error)errors++}
+ return {total,known,points,errors,paused,remaining,percent:total?Math.floor(points*100/(5*total)):0};
+}
+
+export function fiveEntries(sets,scope,now=Date.now()){
+ if(!scope||!['all','set','errors','review','due'].includes(scope.mode))return [];
+ const out=[];
+ for(const s of sets){
+  if(s.archived||(scope.setId&&s.id!==scope.setId))continue;
+  for(const c of s.cards){if(c.paused)continue;const card=fiveCard(s,c);
+   if(scope.mode==='errors'&&!card.error)continue;
+   for(const d of fiveDirections(s)){const a=fiveState(c,d),key=c.id+':'+d;
+    if(scope.mode==='review'||scope.mode==='due'){
+      if(a.level!==5||Object.hasOwn(scope.seen||{},key))continue;
+      if(scope.mode==='due'&&c.states?.[d]&&Date.parse(c.states[d].card?.due)>now)continue;
+    }else if(a.level===5)continue;
+    out.push({s,c,d,key,a,card});
+   }
+  }
+ }return out;
+}
+
+export function chooseFive(entries,scope){
+ if(!entries.length)return null;
+ const alternatives=entries.filter(x=>x.c.id!==scope.lastCard);
+ const pool=alternatives.length?alternatives:entries;
+ const seen=x=>Object.hasOwn(scope.seen||{},x.key)?scope.seen[x.key]:-1;
+ const score=x=>[seen(x),x.a.lastWrong&&x.a.lastWrong===x.a.lastAt?0:1,-x.card.wrong,x.a.level,x.key];
+ return pool.slice().sort((a,b)=>{const x=score(a),y=score(b);for(let i=0;i<x.length;i++){if(x[i]===y[i])continue;return x[i]<y[i]?-1:1}return 0})[0];
+}
+
+export function applyFive(c,d,good,at){
+ const old=fiveState(c,d),next={...old,level:good?Math.min(5,old.level+1):0,right:old.right+(good?1:0),wrong:old.wrong+(good?0:1),lastAt:at,lastWrong:good?old.lastWrong:at};
+ c.five={...c.five,[d]:next};return next;
+}
+
+export function newFiveSession(mode,setId=null){
+ return {version:1,mode,setId,seen:{},lastCard:null,current:null,count:0,correct:0,seconds:0,done:false};
+}
+
+export function fiveCurrent(sets,scope,now=Date.now()){
+ const candidates=fiveEntries(sets,scope,now);
+ return candidates.find(x=>x.key===scope.current)||chooseFive(candidates,scope);
+}
+
+export function advanceFive(sets,scope,x,good,seconds,at){
+ const next=applyFive(x.c,x.d,good,at);
+ scope.count++;if(good)scope.correct++;scope.seconds+=Math.max(0,Math.min(120,Number(seconds)||0));
+ scope.seen[x.key]=scope.count;scope.lastCard=x.c.id;scope.current=null;
+ const chosen=chooseFive(fiveEntries(sets,scope,Date.parse(at)),scope);scope.current=chosen?.key??null;scope.done=!chosen;
+ return next;
+}
+
+export function validFiveSession(s){
+ return !!s&&s.version===1&&['all','set','errors','review','due'].includes(s.mode)&&(s.setId===null||typeof s.setId==='string')&&(s.mode!=='set'||!!s.setId)&&s.seen&&typeof s.seen==='object'&&!Array.isArray(s.seen)&&Object.values(s.seen).every(v=>Number.isSafeInteger(v)&&v>=0)&&Number.isSafeInteger(s.count)&&s.count>=0&&Number.isSafeInteger(s.correct)&&s.correct>=0&&s.correct<=s.count&&Number.isFinite(s.seconds)&&s.seconds>=0&&(s.current===null||typeof s.current==='string')&&(s.lastCard===null||typeof s.lastCard==='string')&&typeof s.done==='boolean';
+}
