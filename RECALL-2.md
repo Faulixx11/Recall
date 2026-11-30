@@ -55,3 +55,9 @@ Noch keine vollständige IndexedDB-Migration, keine automatische semantische Ant
 - Lückentext aus einem vorhandenen Beispielsatz bei tatsächlichem Vorkommen der Zielantwort; sonst schriftliche Abfrage. Multiple Choice zählt als Übung und verändert FSRS nicht.
 - Vier direkte Assertions für Papierkorb und Statistik bestanden; Syntax der eingebetteten App geprüft. Kein realer Browsertest oder Cloud-Test.
 - Die Tabelle zu 2.1 ist für Papierkorb, Lückentext und Statistik-Zeitfilter entsprechend aktualisiert zu interpretieren. Die übrigen offenen Anforderungen bleiben bestehen.
+
+## 2.3 – Erweiterungen
+- Favorisierte und archivierte Sets; pausierte Karten werden bei der Planung und in Lernmodi ausgeschlossen. Tags, Quellen und Erklärungen in Karten; Suche berücksichtigt Tags.
+- Private portable JSON-Set-Dateien, die ausschließlich freigegebene Inhaltsfelder enthalten (keine IDs, Lernstände, Prüfungsdaten oder Kontodaten); Import als neues Set. Kein serverseitiger Freigabelink.
+- Freiwillige Tages-/Wochenziele nach unterschiedlichen erfolgreichen Abrufen, ohne Streak-Verlustdruck; 0 deaktiviert.
+- Testdatei auf zehn Fälle erweitert; App-Syntax und portable Datenfelder geprüft. Weiter offen: Browser-/E2E, vollständige Cloud- und KI-Anbindung, IndexedDB, PDF/XLSX/APKG, automatische FSRS-Optimierung, Multimedia, serverseitige Freigaben, Push und Lasttests.

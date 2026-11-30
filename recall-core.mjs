@@ -75,3 +75,20 @@ export function activitySummary(logs,days=30,now=Date.now()){
  for(const l of selected){const d=new Date(l.at),key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');perDay.set(key,(perDay.get(key)||0)+1);seconds+=Number.isFinite(l.seconds)?Math.max(0,l.seconds):0;correct+=l.good===true?1:0;const k=['classic','written','listen','mc','cloze'].includes(l.method)?l.method:'other';if(!methods[k])methods[k]={total:0,correct:0};methods[k].total++;if(l.good===true)methods[k].correct++}
  return {total:selected.length,correct,seconds,perDay:[...perDay],methods};
 }
+
+export function portableSet(s){
+ const fields=['front','back','altFront','altBack','example','hint','tags','source','explanation'];
+ return {format:'recall-set-v1',title:s.title,direction:s.direction,category:s.category||'',frontLang:s.frontLang||'',backLang:s.backLang||'',cards:s.cards.map(c=>Object.fromEntries(fields.filter(k=>typeof c[k]==='string').map(k=>[k,c[k]])))};
+}
+
+export function parsePortableSet(text){
+ const x=JSON.parse(text),fields=['front','back','altFront','altBack','example','hint','tags','source','explanation'];
+ if(!x||x.format!=='recall-set-v1'||typeof x.title!=='string'||!x.title.trim()||x.title.length>120||!Array.isArray(x.cards)||x.cards.length>50000)throw Error('Ungültiges Recall-Set.');
+ const cards=x.cards.map((c,i)=>{if(!c||typeof c.front!=='string'||typeof c.back!=='string'||!c.front.trim()||!c.back.trim())throw Error('Ungültige Karte '+(i+1));const out={};for(const k of fields){if(c[k]!==undefined){if(typeof c[k]!=='string'||c[k].length>10000)throw Error('Ungültiges Feld in Karte '+(i+1));out[k]=c[k]}}return out});
+ const safeStr=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+ return {title:x.title.trim(),direction:['f','r','both'].includes(x.direction)?x.direction:'f',category:safeStr(x.category,80),frontLang:safeStr(x.frontLang,35),backLang:safeStr(x.backLang,35),cards};
+}
+
+export function uniqueSuccess(logs,since,until=Date.now()){
+ return new Set(logs.filter(l=>l.good===true&&l.kind!=='test'&&l.kind!=='drill'&&l.method!=='mc'&&Date.parse(l.at)>=since&&Date.parse(l.at)<=until&&typeof l.card==='string').map(l=>l.card+':'+l.direction)).size;
+}
