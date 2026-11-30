@@ -1,0 +1,22 @@
+name: Recall tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Run core tests
+        run: node --test recall-core.test.mjs
+      - name: Check app and service worker syntax
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('index.html','utf8'); const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/); if(!m) throw Error('App module missing'); fs.writeFileSync('/tmp/recall-app.mjs',m[1]);"
+          node --check /tmp/recall-app.mjs
+          node --check sw.js
