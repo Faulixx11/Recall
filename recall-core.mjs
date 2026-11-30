@@ -122,7 +122,7 @@ export function fiveEntries(sets,scope,now=Date.now()){
    if(scope.mode==='errors'&&!card.error)continue;
    for(const d of fiveDirections(s)){const a=fiveState(c,d),key=c.id+':'+d;
     if(scope.mode==='review'||scope.mode==='due'){
-      if(a.level!==5||Object.hasOwn(scope.seen||{},key))continue;
+      if(card.level!==5||a.level!==5||Object.hasOwn(scope.seen||{},key))continue;
       if(scope.mode==='due'&&c.states?.[d]&&Date.parse(c.states[d].card?.due)>now)continue;
     }else if(a.level===5)continue;
     out.push({s,c,d,key,a,card});
