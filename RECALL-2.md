@@ -68,3 +68,7 @@ Noch keine vollständige IndexedDB-Migration, keine automatische semantische Ant
 - Sitzungszustand wird zusammen mit Karten und Protokoll im bisherigen Workspace gespeichert, einschließlich Fortsetzungsposition. Gastdaten bleiben lokal; Cloud erfordert weiterhin Konfiguration. Rückgängig innerhalb einer laufenden Ansicht, nicht nach Neuladen.
 - Optionale FSRS-Planung im Hintergrund; freiwillige Wiederholung beherrschter Karten kann Fehler erneut öffnen. Alte Lernmodi sind in erweiterten Einstellungen verfügbar und führen weiterhin ihre eigene FSRS-Statistik, nicht die Fünf-Stufen-Zähler.
 - 16 Kernlogik-Testfälle mit JS-Prüfung bestanden, Modulsyntax geprüft. GitHub CI und Browser-Tests separat zu überprüfen.
+
+### 3.0.1
+- Fünf-Stufen-Lernen ist unabhängig vom optionalen FSRS-CDN; bei fehlender Verbindung bleiben Standardkarten verfügbar. Offline-Installation scheitert nicht mehr allein an fehlendem FSRS.
+- Doppelte Einstellungsfelder entfernt, Speicherfehler auch beim Abschluss sichtbar. Browser-CI für Desktop, Smartphone, Neuladen und FSRS-Ausfall ergänzt. Ergebnisse in Actions prüfen.

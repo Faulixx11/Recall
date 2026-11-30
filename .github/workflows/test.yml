@@ -20,3 +20,19 @@ jobs:
           node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('index.html','utf8'); const m=s.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/); if(!m) throw Error('App module missing'); fs.writeFileSync('/tmp/recall-app.mjs',m[1]);"
           node --check /tmp/recall-app.mjs
           node --check sw.js
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright ts-fsrs@5.4.1
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile smoke tests
+        run: |
+          python3 -m http.server 8765 > /tmp/recall-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node recall-browser.test.mjs
