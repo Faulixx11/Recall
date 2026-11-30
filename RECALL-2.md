@@ -23,3 +23,28 @@ Die vorhandene Supabase-Integration und das SQL-Schema bleiben erhalten. Es ist 
 
 ## Grenzen
 Noch keine vollständige IndexedDB-Migration, keine automatische semantische Antwortbewertung, kein vollständiger Anki-APKG-Import und keine systemweiten Erinnerungen. Historische Detailstatistiken können nicht nachträglich erfunden werden. Browser-, PWA-, Cloud- und End-to-End-Tests sind gesondert erforderlich.
+
+## 2.1 – Erweiterungen
+- 14-Tage-Plan mit konfigurierbarem Zeitbudget, Lerntagen, fälligen Abrufen vor neuen Karten und Übertrag offener Abrufe. Vorschau ohne Simulation zukünftiger Bewertungen; vorhandene Prüfungen werden angezeigt.
+- Globale Bibliothekssuche, regelbasierte Qualitätsprüfung (Duplikate, widersprüchliche Vorderseiten, Länge, identische Seiten), CSV-Export mit Formelpräfix-Schutz.
+- Zusätzliche Modi: zuletzt falsch, neu, frei, Multiple Choice mit vorhandenen Antworten und schriftlichem Fallback; System-Farbschema.
+- Reine Kernlogik in recall-core.mjs, Testdatei recall-core.test.mjs (`node --test recall-core.test.mjs`). Sechs direkte Assertions der Kernlogik im Entwicklungswerkzeug bestanden; Node-Testdatei und Browser-/Deploymenttests noch nicht ausgeführt.
+- Datenformat bleibt Version 1; neue Einstellungen optional. Service Worker aktualisiert.
+
+## Weiter offene Anforderungen (Masterprompt)
+| Bereich | Status |
+|---|---|
+| Lernalgorithmus | FSRS vorhanden; individuelle Parameteroptimierung, validierte Nutzenoptimierung, getrennte Methodenmodelle offen |
+| Planung/Prüfungen | Teilweise: 14-Tage-Plan und Set-Termine; vollständige prüfungsspezifische Mehrtagesoptimierung und Prioritäten offen |
+| Lernmodi | Teilweise: Lückentext, Zuordnung, verlässliche Aussprachebewertung offen |
+| Sprachen / Bewertung | Teilweise: TTS, Varianten, Fehlerheuristik vorhanden; kein semantisches Modell |
+| Bibliothek | Teilweise: Suche, Kategorien, Mehrfachauswahl; Papierkorb, Tags, Versionierung, Archiv offen |
+| Formate / Import | Teilweise: Text, CSV, TSV, JSON-Backup; PDF, XLSX, APKG, Multimedia und Rich Text offen |
+| KI / Qualität | Regelprüfung vorhanden; echtes Modell und fachliche Verifikation offen, externer Dienst nötig |
+| Statistik / Motivation | Teilweise: Langzeitfilter, Heatmap, Kalibrierung, freiwillige Ziele offen |
+| Design / UX | Teilweise: responsive UI, Theme; vollständiger WCAG- und Browsertest offen |
+| Cloud | Extern blockiert: Supabase-Konfiguration, Auth- und RLS-Integrationstest; Merge-Logik offen |
+| Offline | Teilweise: Cache und Manifest; lokale FSRS-Datei und IndexedDB-Migration offen |
+| Benachrichtigungen / Zusammenarbeit | Offen; serverseitige Infrastruktur und Freigabeprüfungen erforderlich |
+| Sicherheit / Performance / Tests | Teilweise: Escaping, Backup, RLS-Schema; Last-, Integrations-, E2E- und Sicherheitsprüfungen offen |
+| Veröffentlichung | Commit auf main vorgesehen; Pages-Deployment gesondert prüfen |

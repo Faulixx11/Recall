@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {planSchedule,qualityIssues,makeChoices,csvCell} from './recall-core.mjs';
+const now=new Date(2026,10,30,12).getTime();
+test('reviews first; time and new limits',()=>{const p=planSchedule([{key:'r',due:now-1000},{key:'n',fresh:true},{key:'m',fresh:true}],{now,minutes:1,seconds:30,newLimit:1});assert.deepEqual(p.days[0].reviewKeys,['r']);assert.equal(p.days[0].newKeys.length,1);assert.equal(p.days[1].newKeys.length,1)});
+test('rest days and overdue carry',()=>{const p=planSchedule([{key:'r',due:now}],{now,weekdays:[]});assert.equal(p.days[0].outstanding,1);assert.equal(p.remaining,1)});
+test('new quota already used',()=>{assert.equal(planSchedule([{key:'n',fresh:true}],{now,newLimit:1,newDone:1}).days[0].newKeys.length,0)});
+test('quality flags duplicate and conflicting front',()=>{assert.equal(qualityIssues([{id:'a',front:'X',back:'Y'},{id:'b',front:'x',back:'y'},{id:'c',front:'X',back:'Z'}]).length,2)});
+test('choice uniqueness and alternatives',()=>{const a=makeChoices('a',['A2'],['b','c','A2','a'],'seed');assert.equal(a.length,3);assert.ok(a.includes('a'));assert.ok(!a.includes('A2'));assert.deepEqual(makeChoices('a',[],['b'],'x'),[])});
+test('CSV escaping and formula protection',()=>{assert.equal(csvCell('=1+1'),"\"'=1+1\"");assert.equal(csvCell('a"b'),'"a""b"')});
