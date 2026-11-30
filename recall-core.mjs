@@ -47,3 +47,31 @@ export function makeChoices(correct,alternatives,pool,seed){
 }
 
 export function csvCell(value){let s=String(value??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+
+export function archiveEntry(workspace,kind,setId,cardId){
+ const s=workspace.sets.find(x=>x.id===setId);if(!s)return false;
+ const item=kind==='set'?s:s.cards.find(c=>c.id===cardId);if(!item)return false;
+ const bin=Array.isArray(workspace.bin)?workspace.bin:(workspace.bin=[]);
+ if(bin.some(e=>e.item.id===item.id))return false;
+ bin.push({kind,setId,item,deletedAt:new Date().toISOString()});
+ if(kind==='set')workspace.sets=workspace.sets.filter(x=>x.id!==setId);
+ else s.cards=s.cards.filter(c=>c.id!==cardId);
+ return true;
+}
+
+export function restoreEntry(workspace,id,targetId){
+ const bin=Array.isArray(workspace.bin)?workspace.bin:[],e=bin.find(x=>x.item.id===id);if(!e)return false;
+ const ids=new Set(workspace.sets.flatMap(s=>[s.id,...s.cards.map(c=>c.id)]));
+ if(e.kind==='set'){if([e.item.id,...e.item.cards.map(c=>c.id)].some(k=>ids.has(k)))return false;workspace.sets.push(e.item)}
+ else if(e.kind==='card'){const s=workspace.sets.find(x=>x.id===(targetId||e.setId));if(!s||ids.has(e.item.id))return false;s.cards.push(e.item)}
+ else return false;
+ workspace.bin=bin.filter(x=>x!==e);return true;
+}
+
+export function activitySummary(logs,days=30,now=Date.now()){
+ const from=new Date(now);from.setHours(0,0,0,0);if(days!==0)from.setDate(from.getDate()-(days-1));
+ const selected=logs.filter(l=>{const at=Date.parse(l.at);return Number.isFinite(at)&&at<=now&&(days===0||at>=from.getTime())});
+ let seconds=0,correct=0,methods={};const perDay=new Map();
+ for(const l of selected){const d=new Date(l.at),key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');perDay.set(key,(perDay.get(key)||0)+1);seconds+=Number.isFinite(l.seconds)?Math.max(0,l.seconds):0;correct+=l.good===true?1:0;const k=['classic','written','listen','mc','cloze'].includes(l.method)?l.method:'other';if(!methods[k])methods[k]={total:0,correct:0};methods[k].total++;if(l.good===true)methods[k].correct++}
+ return {total:selected.length,correct,seconds,perDay:[...perDay],methods};
+}

@@ -48,3 +48,10 @@ Noch keine vollständige IndexedDB-Migration, keine automatische semantische Ant
 | Benachrichtigungen / Zusammenarbeit | Offen; serverseitige Infrastruktur und Freigabeprüfungen erforderlich |
 | Sicherheit / Performance / Tests | Teilweise: Escaping, Backup, RLS-Schema; Last-, Integrations-, E2E- und Sicherheitsprüfungen offen |
 | Veröffentlichung | Commit auf main vorgesehen; Pages-Deployment gesondert prüfen |
+
+## 2.2 – Erweiterungen
+- Papierkorb für einzelne Karten, Mehrfachlöschung und Sets; Wiederherstellung einschließlich Lernständen, Ersatz-Zielset bei fehlendem ursprünglichem Set. Endgültiges Löschen separat bestätigt; JSON-Backup enthält Papierkorb.
+- Aktivitätsanalyse mit 7/30/90/365 Tagen und Gesamtzeit, 90-Tage-Heatmap und Erfolgsquote je Lernmethode.
+- Lückentext aus einem vorhandenen Beispielsatz bei tatsächlichem Vorkommen der Zielantwort; sonst schriftliche Abfrage. Multiple Choice zählt als Übung und verändert FSRS nicht.
+- Vier direkte Assertions für Papierkorb und Statistik bestanden; Syntax der eingebetteten App geprüft. Kein realer Browsertest oder Cloud-Test.
+- Die Tabelle zu 2.1 ist für Papierkorb, Lückentext und Statistik-Zeitfilter entsprechend aktualisiert zu interpretieren. Die übrigen offenen Anforderungen bleiben bestehen.
